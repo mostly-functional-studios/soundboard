@@ -115,6 +115,10 @@
     .danger:hover:not(:disabled) { background: #ff887c26; }
     button:disabled:not(.sound):not(.spin) { opacity: .48; }
     #edit-toggle[aria-pressed="true"] { background: var(--purple); color: #20192d; border-color: transparent; }
+    .language-switch { display: flex; padding: 3px; gap: 2px; border: 1px solid #ffffff20; border-radius: 12px; background: #151320; }
+    .language-option { font-size: 13px; font-weight: 750; padding: 8px 11px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); line-height: 1.15; min-height: 32px; }
+    .language-option:hover { color: var(--text); }
+    .language-option[aria-pressed="true"] { color: #20192d; background: var(--purple); }
     .sound-row { display: flex; gap: 9px; align-items: stretch; min-width: 0; }
     .sound-row .sound { min-width: 0; flex: 1; }
     .edit-sound { width: 52px; flex: 0 0 52px; padding: 8px; font-size: 21px; }
@@ -143,6 +147,8 @@
     .countdown-time { font-size: clamp(34px, 5vw, 43px); font-weight: 800; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; letter-spacing: -.06em; }
     .countdown-time.active { color: var(--lime); }
     .auto-toggle { width: 100%; min-height: 48px; }
+    .wake-note { margin: 10px 0 0; text-align: center; }
+    .wake-note[data-state="held"] { color: var(--lime); }
     .storage-warning { margin: 18px 0 0; background: #ff887c12; border: 1px solid #ff887c34; border-radius: 14px; padding: 13px 15px; color: #ffc0b8; font-size: 14px; line-height: 1.5; }
     dialog {
       border: 1px solid #ffffff24; border-radius: 25px; padding: 25px; color: var(--text);
@@ -177,6 +183,7 @@
       .header-note { max-width: none; font-size: 13px; margin-top: 8px; }
       .header-actions { max-width: 132px; }
       .header-actions button { padding: 9px 10px; font-size: 13px; }
+      .header-actions .language-option { padding: 8px 10px; }
       .auto-panel { margin-top: 18px; }
       .dialog-footer { flex-wrap: wrap; }
       dialog { padding: 20px; }
@@ -193,28 +200,32 @@
   <main>
     <header>
       <div class="header-copy">
-        <h1>Звуки<span style="color: var(--purple)">.</span></h1>
-        <div class="header-note">Выбирай звук или доверься удаче.</div>
+        <h1><span data-i18n="heading">Звуки</span><span style="color: var(--purple)">.</span></h1>
+        <div class="header-note" data-i18n="intro">Выбирай звук или доверься удаче.</div>
       </div>
       <div class="header-actions">
+        <div class="language-switch" role="group" aria-label="Язык / Sprache" data-i18n-aria="language">
+          <button type="button" class="language-option" id="lang-de" lang="de" aria-label="Deutsch" aria-pressed="false">DE</button>
+          <button type="button" class="language-option" id="lang-ru" lang="ru" aria-label="Русский" aria-pressed="true">RU</button>
+        </div>
         <button type="button" class="quiet" id="edit-toggle" aria-pressed="false" disabled>✎ Редактор</button>
       </div>
     </header>
     <div class="layout">
-      <section class="panel sounds" aria-label="Звуки">
+      <section class="panel sounds" aria-label="Звуки" data-i18n-aria="heading">
         <div class="panel-title">
-          <h2>Звуки</h2>
+          <h2 data-i18n="heading">Звуки</h2>
           <span class="chip" id="sound-count">0</span>
         </div>
         <div class="sound-list" id="sound-list"></div>
         <p class="empty-state" id="empty-state">Загрузка…</p>
         <div class="editor-actions" id="editor-actions" hidden>
-          <button type="button" class="outline" id="add-sound">＋ Добавить звук</button>
-          <button type="button" class="danger" id="reset-all">Вернуть исходный набор</button>
+          <button type="button" class="outline" id="add-sound" data-i18n="add">＋ Добавить звук</button>
+          <button type="button" class="danger" id="reset-all" data-i18n="reset">Вернуть исходный набор</button>
         </div>
       </section>
-      <section class="panel wheel-panel" aria-label="Колесо фортуны">
-        <h2>Колесо фортуны</h2>
+      <section class="panel wheel-panel" aria-label="Колесо фортуны" data-i18n-aria="wheel">
+        <h2 data-i18n="wheel">Колесо фортуны</h2>
         <div class="wheel-stage" id="wheel-stage" aria-hidden="true">
           <div class="ring">
             <div class="wheel" id="wheel"></div>
@@ -227,25 +238,26 @@
 
         <section class="auto-panel" aria-labelledby="auto-title">
           <div class="panel-title">
-            <h2 id="auto-title">Автоматический режим</h2>
+            <h2 id="auto-title" data-i18n="autoTitle">Автоматический режим</h2>
             <span class="chip auto-badge" id="auto-badge">Выключен</span>
           </div>
-          <label for="interval">Интервал между вращениями</label>
-          <div class="presets" role="group" aria-label="Быстрый выбор интервала">
-            <button type="button" class="preset" data-seconds="30" aria-pressed="false">30 сек</button>
-            <button type="button" class="preset" data-seconds="60" aria-pressed="true">1 мин</button>
-            <button type="button" class="preset" data-seconds="120" aria-pressed="false">2 мин</button>
-            <button type="button" class="preset" data-seconds="300" aria-pressed="false">5 мин</button>
+          <label for="interval" data-i18n="interval">Интервал между вращениями</label>
+          <div class="presets" role="group" aria-label="Быстрый выбор интервала" data-i18n-aria="presetGroup">
+            <button type="button" class="preset" data-seconds="30" data-i18n="30sec" aria-pressed="false">30 сек</button>
+            <button type="button" class="preset" data-seconds="60" data-i18n="1min" aria-pressed="true">1 мин</button>
+            <button type="button" class="preset" data-seconds="120" data-i18n="2min" aria-pressed="false">2 мин</button>
+            <button type="button" class="preset" data-seconds="300" data-i18n="5min" aria-pressed="false">5 мин</button>
           </div>
           <div class="interval-row">
-            <input id="interval" type="number" min="1" max="86400" step="1" value="60" inputmode="numeric" aria-label="Интервал в секундах" disabled>
-            <span class="muted">сек.</span>
+            <input id="interval" type="number" min="1" max="86400" step="1" value="60" inputmode="numeric" aria-label="Интервал в секундах" data-i18n-aria="intervalAria" disabled>
+            <span class="muted" data-i18n="seconds">сек.</span>
           </div>
           <div class="countdown">
             <div class="muted" id="auto-phase">До следующего вращения</div>
             <div class="countdown-time" id="countdown">01:00</div>
           </div>
           <button type="button" class="primary auto-toggle" id="auto-toggle" aria-pressed="false" disabled>Запустить</button>
+          <p class="muted wake-note" id="wake-note" role="status" hidden></p>
         </section>
       </section>
     </div>
@@ -256,15 +268,15 @@
     <form id="sound-form">
       <div class="dialog-heading">
         <h2 id="editor-title">Изменить звук</h2>
-        <button type="button" id="close-editor" class="close-button" aria-label="Закрыть">×</button>
+        <button type="button" id="close-editor" class="close-button" aria-label="Закрыть" data-i18n-aria="close">×</button>
       </div>
       <div class="field-block name-color">
         <div class="field-block" style="margin:0">
-          <label for="sound-name">Название</label>
-          <input type="text" id="sound-name" maxlength="40" placeholder="Например, Саша" required autocomplete="off">
+          <label for="sound-name" data-i18n="name">Название</label>
+          <input type="text" id="sound-name" maxlength="40" placeholder="Например, Саша" data-i18n-placeholder="namePlaceholder" required autocomplete="off">
         </div>
         <div class="color-field">
-          <label for="sound-color">Цвет</label>
+          <label for="sound-color" data-i18n="color">Цвет</label>
           <input type="color" id="sound-color" value="#b7a0ff">
         </div>
       </div>
@@ -275,17 +287,17 @@
         </div>
         <div class="audio-buttons">
           <button type="button" class="record-button" id="record-sound"><span class="record-dot" aria-hidden="true"></span><span id="record-label">Записать с микрофона</span></button>
-          <button type="button" class="outline" id="upload-sound">Загрузить аудиофайл</button>
+          <button type="button" class="outline" id="upload-sound" data-i18n="upload">Загрузить аудиофайл</button>
           <input type="file" class="file-input" id="audio-file" accept="audio/*,.mp3,.wav,.ogg,.opus,.m4a,.webm,.aac,.flac,.mp4" tabindex="-1">
-          <button type="button" class="outline" id="revert-sound">↶ Вернуть исходный звук</button>
+          <button type="button" class="outline" id="revert-sound" data-i18n="revert">↶ Вернуть исходный звук</button>
         </div>
         <p class="muted editor-message" id="editor-message" role="status" aria-live="polite"></p>
       </div>
       <div class="dialog-footer">
-        <button type="button" class="danger" id="delete-sound">Удалить</button>
+        <button type="button" class="danger" id="delete-sound" data-i18n="delete">Удалить</button>
         <span class="dialog-footer-spacer"></span>
-        <button type="button" class="quiet" id="cancel-editor">Отмена</button>
-        <button type="submit" class="primary" id="save-sound">Сохранить</button>
+        <button type="button" class="quiet" id="cancel-editor" data-i18n="cancel">Отмена</button>
+        <button type="submit" class="primary" id="save-sound" data-i18n="save">Сохранить</button>
       </div>
     </form>
   </dialog>
@@ -312,13 +324,245 @@
     let sounds = defaultSounds(), interval = timing.defaultInterval;
     let db = null, ready = false, editing = false, spinning = false, rotation = 0, spinTimer = null;
     let autoActive = false, autoTimer = null, countdownTicker = null, deadline = null;
+    let screenLock = null, wakePending = null, wakeGeneration = 0;
     let audioContext = null, activePlayback = null;
     let draft = null, draftIsNew = false, saving = false, recordingSession = null, recordingTicker = null;
     const buttons = new Map(), decoded = new Map();
     const databaseName = 'local-sound-wheel-v1:' + new URL('.', location.href).pathname;
+    const TRANSLATIONS = {
+      "ru": {
+        "heading": "Звуки",
+        "intro": "Выбирай звук или доверься удаче.",
+        "wheel": "Колесо фортуны",
+        "add": "＋ Добавить звук",
+        "reset": "Вернуть исходный набор",
+        "autoTitle": "Автоматический режим",
+        "interval": "Интервал между вращениями",
+        "presetGroup": "Быстрый выбор интервала",
+        "intervalAria": "Интервал в секундах",
+        "seconds": "сек.",
+        "30sec": "30 сек",
+        "1min": "1 мин",
+        "2min": "2 мин",
+        "5min": "5 мин",
+        "name": "Название",
+        "namePlaceholder": "Например, Саша",
+        "color": "Цвет",
+        "close": "Закрыть",
+        "upload": "Загрузить аудиофайл",
+        "revert": "↶ Вернуть исходный звук",
+        "delete": "Удалить",
+        "cancel": "Отмена",
+        "save": "Сохранить",
+        "language": "Язык / Sprache",
+        "pageTitle": "Звуки — Колесо фортуны",
+        "loading": "Загрузка…",
+        "edit": "✎ Редактор",
+        "done": "✓ Готово",
+        "editName": "Изменить: {name}",
+        "emptyEdit": "Добавь первый звук.",
+        "emptyBoard": "Нет звуков. Добавь их в редакторе.",
+        "spin": "Крутить колесо",
+        "spinning": "Крутится…",
+        "preview": "▶ Слушать",
+        "previewStop": "■ Стоп",
+        "winner": "Выпало: {name}!",
+        "playing": "Играет: {name}",
+        "blocked": "Браузер заблокировал звук. Нажми кнопку ещё раз.",
+        "playError": "Не удалось воспроизвести: {name}.",
+        "who": "Кто же выпадет?",
+        "autoOn": "Включён",
+        "autoOff": "Выключен",
+        "autoStop": "Остановить",
+        "autoStart": "Запустить",
+        "autoSpin": "Колесо вращается",
+        "autoPlay": "Воспроизводится звук",
+        "autoWait": "До следующего вращения",
+        "wakeHeld": "Экран остаётся включённым",
+        "wakePending": "Запрос на удержание экрана…",
+        "wakeUnavailable": "Браузер не поддерживает удержание экрана. Проверь настройки блокировки.",
+        "wakeReleased": "Удержание экрана недоступно. Экран может погаснуть.",
+        "wakeHidden": "Удержание экрана приостановлено.",
+        "newLocal": "Новый локальный звук",
+        "originalLocal": "Исходный локальный звук",
+        "originalFile": "Исходный файл: {file}",
+        "noSound": "Звук ещё не добавлен",
+        "recordStop": "Остановить запись · {time}",
+        "recordWaiting": "Ожидание микрофона…",
+        "recordSaving": "Сохранение записи…",
+        "record": "Записать с микрофона",
+        "recorded": "Запись с микрофона",
+        "addTitle": "Добавить звук",
+        "editTitle": "Изменить звук",
+        "audioEmpty": "Аудиофайл пуст.",
+        "audioReady": "Звук готов. Нажми «Сохранить».",
+        "previewError": "Не удалось воспроизвести этот звук. Попробуй другой формат.",
+        "revertReady": "Исходный звук восстановлен. Нажми «Сохранить».",
+        "recordEndError": "Не удалось завершить запись.",
+        "recordSecure": "Запись доступна через HTTPS или localhost в браузере с поддержкой микрофона.",
+        "recordAllow": "Разреши доступ к микрофону.",
+        "recordError": "Ошибка записи. Попробуй ещё раз.",
+        "recordEmpty": "Запись пуста. Попробуй ещё раз.",
+        "recording": "Запись идёт…",
+        "recordDenied": "Доступ к микрофону запрещён. Проверь разрешения браузера.",
+        "recordUnavailable": "Микрофон недоступен. Проверь подключение и разрешения.",
+        "nameRequired": "Введите название звука.",
+        "deleteConfirm": "Удалить звук «{name}»?",
+        "resetConfirm": "Вернуть все исходные звуки и настройки? Локальные изменения будут удалены.",
+        "storageUnavailable": "Локальное хранилище недоступно. Изменения действуют только до закрытия страницы.",
+        "storageSaveError": "Не удалось сохранить изменения. Проверь свободное место и разрешения браузера.",
+        "storageFailed": "Не удалось сохранить изменения в браузере.",
+        "storageClosed": "Хранилище закрыто. Перезагрузи страницу.",
+        "storageLoadError": "Не удалось загрузить локальные настройки. Проверь доступ к хранилищу браузера."
+      },
+      "de": {
+        "heading": "Sounds",
+        "intro": "Wähle einen Sound oder überlass es dem Zufall.",
+        "wheel": "Glücksrad",
+        "add": "＋ Sound hinzufügen",
+        "reset": "Standard wiederherstellen",
+        "autoTitle": "Auto-Modus",
+        "interval": "Intervall zwischen Drehungen",
+        "presetGroup": "Intervall-Schnellauswahl",
+        "intervalAria": "Intervall in Sekunden",
+        "seconds": "Sek.",
+        "30sec": "30 Sek.",
+        "1min": "1 Min.",
+        "2min": "2 Min.",
+        "5min": "5 Min.",
+        "name": "Name",
+        "namePlaceholder": "Zum Beispiel: Sascha",
+        "color": "Farbe",
+        "close": "Schließen",
+        "upload": "Audiodatei hochladen",
+        "revert": "↶ Originalton wiederherstellen",
+        "delete": "Entfernen",
+        "cancel": "Abbrechen",
+        "save": "Speichern",
+        "language": "Sprache / Язык",
+        "pageTitle": "Sounds – Glücksrad",
+        "loading": "Wird geladen…",
+        "edit": "✎ Bearbeiten",
+        "done": "✓ Fertig",
+        "editName": "Bearbeiten: {name}",
+        "emptyEdit": "Füge den ersten Sound hinzu.",
+        "emptyBoard": "Keine Sounds. Füge sie im Editor hinzu.",
+        "spin": "Glücksrad drehen",
+        "spinning": "Dreht sich…",
+        "preview": "▶ Anhören",
+        "previewStop": "■ Stopp",
+        "winner": "Ausgewählt: {name}!",
+        "playing": "Wird abgespielt: {name}",
+        "blocked": "Der Browser hat die Wiedergabe blockiert. Drücke die Taste erneut.",
+        "playError": "Wiedergabe fehlgeschlagen: {name}.",
+        "who": "Wer wird es?",
+        "autoOn": "Aktiv",
+        "autoOff": "Aus",
+        "autoStop": "Stoppen",
+        "autoStart": "Starten",
+        "autoSpin": "Das Rad dreht sich",
+        "autoPlay": "Sound wird abgespielt",
+        "autoWait": "Bis zur nächsten Drehung",
+        "wakeHeld": "Bildschirm bleibt eingeschaltet",
+        "wakePending": "Bildschirm aktiv halten…",
+        "wakeUnavailable": "Der Browser unterstützt das Wachhalten des Bildschirms nicht. Prüfe die Sperrbildschirm-Einstellungen.",
+        "wakeReleased": "Bildschirm kann nicht wachgehalten werden und könnte sich ausschalten.",
+        "wakeHidden": "Bildschirm-Wachhaltung pausiert.",
+        "newLocal": "Neuer lokaler Sound",
+        "originalLocal": "Ursprünglicher lokaler Sound",
+        "originalFile": "Originaldatei: {file}",
+        "noSound": "Noch kein Sound hinzugefügt",
+        "recordStop": "Aufnahme stoppen · {time}",
+        "recordWaiting": "Warte auf Mikrofon…",
+        "recordSaving": "Aufnahme wird gespeichert…",
+        "record": "Mit Mikrofon aufnehmen",
+        "recorded": "Mikrofonaufnahme",
+        "addTitle": "Sound hinzufügen",
+        "editTitle": "Sound bearbeiten",
+        "audioEmpty": "Die Audiodatei ist leer.",
+        "audioReady": "Sound bereit. Klicke auf „Speichern“.",
+        "previewError": "Dieser Sound konnte nicht abgespielt werden. Probiere ein anderes Format.",
+        "revertReady": "Originalton wiederhergestellt. Klicke auf „Speichern“.",
+        "recordEndError": "Die Aufnahme konnte nicht beendet werden.",
+        "recordSecure": "Aufnahmen sind über HTTPS oder localhost in einem Browser mit Mikrofon-Unterstützung möglich.",
+        "recordAllow": "Erlaube den Zugriff auf das Mikrofon.",
+        "recordError": "Aufnahmefehler. Versuche es erneut.",
+        "recordEmpty": "Die Aufnahme ist leer. Versuche es erneut.",
+        "recording": "Aufnahme läuft…",
+        "recordDenied": "Mikrofonzugriff verweigert. Prüfe die Browser-Berechtigungen.",
+        "recordUnavailable": "Mikrofon nicht verfügbar. Prüfe Verbindung und Berechtigungen.",
+        "nameRequired": "Gib einen Namen für den Sound ein.",
+        "deleteConfirm": "Sound „{name}“ entfernen?",
+        "resetConfirm": "Alle ursprünglichen Sounds und Einstellungen wiederherstellen? Lokale Sound-Änderungen werden gelöscht.",
+        "storageUnavailable": "Lokaler Speicher nicht verfügbar. Änderungen gehen beim Schließen der Seite verloren.",
+        "storageSaveError": "Änderungen konnten nicht gespeichert werden. Prüfe freien Speicherplatz und Browser-Berechtigungen.",
+        "storageFailed": "Änderungen konnten nicht im Browser gespeichert werden.",
+        "storageClosed": "Speicher geschlossen. Lade die Seite neu.",
+        "storageLoadError": "Lokale Einstellungen konnten nicht geladen werden. Prüfe den Zugriff auf den Browser-Speicher."
+      }
+    };
+    const languageStorageKey = databaseName + ':language';
+    let language = 'ru';
+    try {
+      const savedLanguage = localStorage.getItem(languageStorageKey);
+      if (savedLanguage === 'de' || savedLanguage === 'ru') language = savedLanguage;
+    } catch {}
+    let statusKey = '', statusVars = {}, warningKey = '', editorMessageKey = '', wakeNoticeState = 'idle';
+    const editButtons = new Map();
+
+    function t(key, vars = {}) {
+      return (TRANSLATIONS[language][key] || '').replace(/\{(\w+)\}/g, (_, field) => String(vars[field] ?? ''));
+    }
+
+    function updateBoardLabels() {
+      $('empty-state').textContent = t(!ready ? 'loading' : editing ? 'emptyEdit' : 'emptyBoard');
+      editToggle.textContent = t(editing ? 'done' : 'edit');
+      editButtons.forEach((button, id) => {
+        const name = sounds.find(entry => entry.id === id)?.name || '';
+        button.title = t('editName', { name });
+        button.setAttribute('aria-label', button.title);
+      });
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = language;
+      document.title = t('pageTitle');
+      document.querySelectorAll('[data-i18n]').forEach(element => {
+        element.textContent = t(element.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach(element => {
+        element.setAttribute('aria-label', t(element.dataset.i18nAria));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+        element.setAttribute('placeholder', t(element.dataset.i18nPlaceholder));
+      });
+      $('lang-de').setAttribute('aria-pressed', String(language === 'de'));
+      $('lang-ru').setAttribute('aria-pressed', String(language === 'ru'));
+      updateBoardLabels();
+      updateControls();
+      updateAutoUI();
+      playbackVisuals();
+      status.textContent = t(statusKey, statusVars);
+      warnStorage(warningKey);
+      wakeNotice(wakeNoticeState);
+      editorMessage(editorMessageKey);
+      if (draft) {
+        $('editor-title').textContent = t(draftIsNew ? 'addTitle' : 'editTitle');
+        refreshEditor();
+      }
+    }
+
+    function setLanguage(next) {
+      if (next !== 'ru' && next !== 'de') return;
+      language = next;
+      try { localStorage.setItem(languageStorageKey, next); } catch {}
+      applyLanguage(); // Do not re-render the wheel, cancel a timer or interrupt audio.
+    }
+
 
     function warnStorage(message) {
-      $('storage-warning').textContent = message;
+      warningKey = message;
+      $('storage-warning').textContent = t(message);
       $('storage-warning').hidden = !message;
     }
 
@@ -345,7 +589,7 @@
 
     function persist() {
       if (!db) {
-        warnStorage('Локальное хранилище недоступно. Изменения действуют только до закрытия страницы.');
+        warnStorage('storageUnavailable');
         return Promise.resolve(false);
       }
       return new Promise(resolve => {
@@ -354,11 +598,11 @@
           tx.objectStore('settings').put({ version: 1, sounds, interval }, 'board');
           tx.oncomplete = () => { warnStorage(''); resolve(true); };
           tx.onerror = tx.onabort = () => {
-            warnStorage('Не удалось сохранить изменения. Проверь свободное место и разрешения браузера.');
+            warnStorage('storageSaveError');
             resolve(false);
           };
         } catch {
-          warnStorage('Не удалось сохранить изменения в браузере.');
+          warnStorage('storageFailed');
           resolve(false);
         }
       });
@@ -437,6 +681,7 @@
 
     function renderBoard() {
       buttons.clear();
+      editButtons.clear();
       soundList.replaceChildren();
       sounds.forEach((entry, index) => {
         const row = document.createElement('div');
@@ -465,20 +710,21 @@
           edit.type = 'button';
           edit.className = 'quiet edit-sound';
           edit.textContent = '✎';
-          edit.title = 'Изменить: ' + entry.name;
+          edit.title = t('editName', { name: entry.name });
           edit.setAttribute('aria-label', edit.title);
           edit.addEventListener('click', () => openEditor(entry));
           row.append(edit);
+          editButtons.set(entry.id, edit);
         }
         soundList.append(row);
         buttons.set(entry.id, button);
       });
       $('sound-count').textContent = String(sounds.length);
       $('empty-state').hidden = sounds.length > 0;
-      $('empty-state').textContent = editing ? 'Добавь первый звук.' : 'Нет звуков. Добавь их в редакторе.';
+      updateBoardLabels();
       $('editor-actions').hidden = !editing;
       editToggle.setAttribute('aria-pressed', String(editing));
-      editToggle.textContent = editing ? '✓ Готово' : '✎ Редактор';
+
       renderWheel();
       updateControls();
       updateAutoUI();
@@ -488,15 +734,17 @@
       buttons.forEach(button => button.disabled = !ready || spinning);
       spinButton.disabled = !ready || editing || spinning || !sounds.length;
       spinButton.classList.toggle('spinning', spinning);
-      $('spin-label').textContent = spinning ? 'Крутится…' : 'Крутить колесо';
+      $('spin-label').textContent = t(spinning ? 'spinning' : 'spin');
       editToggle.disabled = !ready;
       intervalInput.disabled = !ready || editing;
       presets.forEach(button => button.disabled = !ready || editing);
       autoToggle.disabled = !ready || editing || !sounds.length;
     }
 
-    function setStatus(message, winner = null) {
-      status.textContent = message;
+    function setStatus(message, winner = null, vars = {}) {
+      statusKey = message;
+      statusVars = vars;
+      status.textContent = t(message, vars);
       status.classList.toggle('winner', Boolean(winner));
       if (winner) status.style.setProperty('--winner', inkFor(winner.color) === '#fffafc' ? 'color-mix(in srgb, ' + winner.color + ', white 72%)' : winner.color);
     }
@@ -551,7 +799,7 @@
 
     function playbackVisuals() {
       buttons.forEach((button, id) => button.classList.toggle('playing', activePlayback?.soundId === id));
-      $('preview-sound').textContent = activePlayback?.preview ? '■ Стоп' : '▶ Слушать';
+      $('preview-sound').textContent = t(activePlayback?.preview ? 'previewStop' : 'preview');
     }
 
     function stopPlayback() {
@@ -599,7 +847,7 @@
 
     function playBoard(entry, winner = false, prepared = null) {
       clearCountdown();
-      setStatus(winner ? 'Выпало: ' + entry.name + '!' : 'Играет: ' + entry.name, winner ? entry : null);
+      setStatus(winner ? 'winner' : 'playing', winner ? entry : null, { name: entry.name });
       playClip(clipFor(entry), {
         soundId: entry.id,
         prepared,
@@ -607,8 +855,8 @@
           if (error) {
             if (error.name === 'NotAllowedError') {
               stopAuto();
-              setStatus('Браузер заблокировал звук. Нажми кнопку ещё раз.');
-            } else setStatus('Не удалось воспроизвести: ' + entry.name + '.');
+              setStatus('blocked');
+            } else setStatus('playError', null, { name: entry.name });
           } else if (!winner) setStatus('');
           scheduleNext();
         },
@@ -629,7 +877,7 @@
       spinning = true;
       updateControls();
       updateAutoUI();
-      setStatus('Кто же выпадет?');
+      setStatus('who');
       const index = Math.floor(Math.random() * sounds.length), entry = sounds[index];
       const segment = 360 / sounds.length;
       const prepared = prepareClip(clipFor(entry));
@@ -663,21 +911,21 @@
     }
 
     function updateAutoUI() {
-      $('auto-badge').textContent = autoActive ? 'Включён' : 'Выключен';
+      $('auto-badge').textContent = t(autoActive ? 'autoOn' : 'autoOff');
       $('auto-badge').classList.toggle('active', autoActive);
-      autoToggle.textContent = autoActive ? 'Остановить' : 'Запустить';
+      autoToggle.textContent = t(autoActive ? 'autoStop' : 'autoStart');
       autoToggle.setAttribute('aria-pressed', String(autoActive));
       autoToggle.classList.toggle('danger', autoActive);
       autoToggle.classList.toggle('primary', !autoActive);
       $('countdown').classList.toggle('active', autoActive);
       if (autoActive && spinning) {
-        $('auto-phase').textContent = 'Колесо вращается';
+        $('auto-phase').textContent = t('autoSpin');
         $('countdown').textContent = '···';
       } else if (autoActive && activePlayback) {
-        $('auto-phase').textContent = 'Воспроизводится звук';
+        $('auto-phase').textContent = t('autoPlay');
         $('countdown').textContent = '♪';
       } else {
-        $('auto-phase').textContent = 'До следующего вращения';
+        $('auto-phase').textContent = t('autoWait');
         $('countdown').textContent = formatTime(deadline ? (deadline - Date.now()) / 1000 : interval);
       }
       presets.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.seconds) === interval)));
@@ -696,8 +944,80 @@
       updateAutoUI();
     }
 
+    function wakeNotice(state) {
+      wakeNoticeState = state;
+      const note = $('wake-note');
+      note.hidden = !autoActive;
+      note.dataset.state = state;
+      const messages = {
+        held: t('wakeHeld'),
+        pending: t('wakePending'),
+        unavailable: t('wakeUnavailable'),
+        released: t('wakeReleased'),
+        hidden: t('wakeHidden'),
+      };
+      note.textContent = messages[state] || '';
+    }
+
+    // Screen Wake Lock only applies while the page is visible and automatic mode is on.
+    // The generation token prevents late grants after the mode stops or the page is hidden.
+    async function acquireScreenWakeLock() {
+      if (!autoActive || document.visibilityState !== 'visible') return;
+      if (!navigator.wakeLock?.request) { wakeNotice('unavailable'); return; }
+      if (screenLock && !screenLock.released) { wakeNotice('held'); return; }
+      if (wakePending !== null) return;
+      const generation = ++wakeGeneration;
+      wakePending = generation;
+      wakeNotice('pending');
+      try {
+        const sentinel = await navigator.wakeLock.request('screen');
+        if (wakePending === generation) wakePending = null;
+        if (generation !== wakeGeneration || !autoActive || document.visibilityState !== 'visible') {
+          if (!sentinel.released) await sentinel.release();
+          return;
+        }
+        screenLock = sentinel;
+        sentinel.addEventListener('release', () => {
+          if (screenLock !== sentinel) return;
+          screenLock = null;
+          wakeNotice('released');
+        });
+        if (sentinel.released) {
+          screenLock = null;
+          wakeNotice('released');
+        } else wakeNotice('held');
+      } catch {
+        if (wakePending === generation) wakePending = null;
+        if (generation === wakeGeneration && autoActive) wakeNotice('released');
+      }
+    }
+
+    function releaseScreenWakeLock() {
+      ++wakeGeneration;
+      wakePending = null;
+      const sentinel = screenLock;
+      screenLock = null;
+      if (sentinel && !sentinel.released) {
+        try { Promise.resolve(sentinel.release()).catch(() => {}); } catch {}
+      }
+      wakeNotice(autoActive ? 'hidden' : 'idle');
+    }
+
+    function onPageVisibility() {
+      if (document.visibilityState !== 'visible') {
+        releaseScreenWakeLock();
+        return;
+      }
+      if (autoActive) {
+        acquireScreenWakeLock();
+        // Catch up at most one overdue cycle after returning from a suspended tab.
+        if (deadline !== null && Date.now() >= deadline && !spinning && !activePlayback && !editing) spin();
+      }
+    }
+
     function stopAuto() {
       autoActive = false;
+      releaseScreenWakeLock();
       clearCountdown();
       updateAutoUI();
     }
@@ -722,6 +1042,7 @@
       setIntervalSeconds(intervalInput.value);
       unlockAudio();
       autoActive = true;
+      acquireScreenWakeLock();
       scheduleNext();
     }
 
@@ -739,7 +1060,14 @@
       return 'custom-' + (crypto.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
     }
 
-    function editorMessage(message = '') { $('editor-message').textContent = message; }
+    function editorMessage(message = '') {
+      editorMessageKey = message;
+      $('editor-message').textContent = t(message);
+    }
+
+    function displayAudioName(name, fallback) {
+      return name === TRANSLATIONS.ru.recorded ? t('recorded') : (name || t(fallback));
+    }
 
     function refreshEditor() {
       if (!draft) return;
@@ -747,16 +1075,16 @@
       const busy = Boolean(recordingSession) || saving;
       const clip = clipFor(draft);
       $('audio-description').textContent = draft.replacement
-        ? (draft.replacementName || 'Новый локальный звук')
-        : draft.original ? (draft.originalName || 'Исходный локальный звук')
-        : draft.file ? 'Исходный файл: ' + draft.file : 'Звук ещё не добавлен';
+        ? displayAudioName(draft.replacementName, 'newLocal')
+        : draft.original ? displayAudioName(draft.originalName, 'originalLocal')
+        : draft.file ? t('originalFile', { file: draft.file }) : t('noSound');
       $('preview-sound').disabled = busy || !clip;
       $('record-sound').disabled = saving || (busy && !recording);
       $('record-sound').classList.toggle('recording', recording);
       $('record-label').textContent = recording
-        ? 'Остановить запись · ' + formatTime((Date.now() - recordingSession.startedAt) / 1000)
-        : recordingSession?.state === 'requesting' ? 'Ожидание микрофона…'
-        : recordingSession?.state === 'stopping' ? 'Сохранение записи…' : 'Записать с микрофона';
+        ? t('recordStop', { time: formatTime((Date.now() - recordingSession.startedAt) / 1000) })
+        : recordingSession?.state === 'requesting' ? t('recordWaiting')
+        : recordingSession?.state === 'stopping' ? t('recordSaving') : t('record');
       $('upload-sound').disabled = busy;
       $('audio-file').disabled = busy;
       $('revert-sound').disabled = busy || !draft.replacement;
@@ -799,7 +1127,7 @@
       setStatus('');
       draft = createDraft(entry);
       draftIsNew = !entry;
-      $('editor-title').textContent = draftIsNew ? 'Добавить звук' : 'Изменить звук';
+      $('editor-title').textContent = t(draftIsNew ? 'addTitle' : 'editTitle');
       $('sound-name').value = draft.name;
       $('sound-name').setCustomValidity('');
       $('sound-color').value = draft.color;
@@ -820,7 +1148,7 @@
 
     function attachAudio(blob, label) {
       if (!draft || !blob?.size) {
-        editorMessage('Аудиофайл пуст.');
+        editorMessage('audioEmpty');
         return;
       }
       stopPlayback();
@@ -834,7 +1162,7 @@
         draft.replacement = blob;
         draft.replacementName = label;
       }
-      editorMessage('Звук готов. Нажми «Сохранить».');
+      editorMessage('audioReady');
       refreshEditor();
     }
 
@@ -845,7 +1173,7 @@
       playClip(clipFor(draft), {
         preview: true,
         onFinish: error => {
-          if (error) editorMessage('Не удалось воспроизвести этот звук. Попробуй другой формат.');
+          if (error) editorMessage('previewError');
           refreshEditor();
         },
       });
@@ -856,7 +1184,7 @@
       stopPlayback();
       draft.replacement = null;
       draft.replacementName = '';
-      editorMessage('Исходный звук восстановлен. Нажми «Сохранить».');
+      editorMessage('revertReady');
       refreshEditor();
     }
 
@@ -872,19 +1200,19 @@
         try { session.recorder.stop(); }
         catch {
           discardRecording();
-          editorMessage('Не удалось завершить запись.');
+          editorMessage('recordEndError');
           refreshEditor();
         }
         return;
       }
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-        editorMessage('Запись доступна через HTTPS или localhost в браузере с поддержкой микрофона.');
+        editorMessage('recordSecure');
         return;
       }
       stopPlayback();
       const session = { state: 'requesting', stream: null, recorder: null, chunks: [], startedAt: 0 };
       recordingSession = session;
-      editorMessage('Разреши доступ к микрофону.');
+      editorMessage('recordAllow');
       refreshEditor();
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -903,7 +1231,7 @@
         recorder.onerror = () => {
           if (recordingSession !== session) return;
           discardRecording();
-          editorMessage('Ошибка записи. Попробуй ещё раз.');
+          editorMessage('recordError');
           refreshEditor();
         };
         recorder.onstop = () => {
@@ -917,22 +1245,22 @@
           if (!draft || !dialog.open) return;
           const type = recorder.mimeType || session.chunks[0]?.type || '';
           const blob = new Blob(session.chunks, { type });
-          if (blob.size) attachAudio(blob, 'Запись с микрофона');
-          else editorMessage('Запись пуста. Попробуй ещё раз.');
+          if (blob.size) attachAudio(blob, TRANSLATIONS.ru.recorded);
+          else editorMessage('recordEmpty');
           refreshEditor();
         };
         recorder.start();
         session.startedAt = Date.now();
         session.state = 'recording';
-        editorMessage('Запись идёт…');
+        editorMessage('recording');
         refreshEditor();
         recordingTicker = setInterval(refreshEditor, 250);
       } catch (error) {
         if (recordingSession !== session) return;
         discardRecording();
         editorMessage(error.name === 'NotAllowedError'
-          ? 'Доступ к микрофону запрещён. Проверь разрешения браузера.'
-          : 'Микрофон недоступен. Проверь подключение и разрешения.');
+          ? 'recordDenied'
+          : 'recordUnavailable');
         refreshEditor();
       }
     }
@@ -942,7 +1270,7 @@
       if (!draft || !clipFor(draft) || recordingSession || saving) return;
       const name = $('sound-name').value.trim();
       if (!name) {
-        $('sound-name').setCustomValidity('Введите название звука.');
+        $('sound-name').setCustomValidity(t('nameRequired'));
         $('sound-name').reportValidity();
         return;
       }
@@ -962,7 +1290,7 @@
 
     async function deleteDraft() {
       if (!draft || draftIsNew || saving || recordingSession) return;
-      if (!confirm('Удалить звук «' + draft.name + '»?')) return;
+      if (!confirm(t('deleteConfirm', { name: draft.name }))) return;
       saving = true;
       refreshEditor();
       stopPlayback();
@@ -975,7 +1303,7 @@
     }
 
     async function resetAll() {
-      if (!editing || saving || !confirm('Вернуть все исходные звуки и настройки? Локальные изменения будут удалены.')) return;
+      if (!editing || saving || !confirm(t('resetConfirm'))) return;
       stopAuto();
       cancelSpin();
       stopPlayback();
@@ -988,6 +1316,8 @@
       await persist();
     }
 
+    $('lang-de').addEventListener('click', () => setLanguage('de'));
+    $('lang-ru').addEventListener('click', () => setLanguage('ru'));
     editToggle.addEventListener('click', toggleEditing);
     spinButton.addEventListener('click', () => { unlockAudio(); spin(); });
     autoToggle.addEventListener('click', toggleAuto);
@@ -1014,20 +1344,24 @@
     $('revert-sound').addEventListener('click', revertDraft);
     $('delete-sound').addEventListener('click', deleteDraft);
     form.addEventListener('submit', saveDraft);
+    document.addEventListener('visibilitychange', onPageVisibility);
+    window.addEventListener('pagehide', releaseScreenWakeLock);
+    window.addEventListener('pageshow', onPageVisibility);
 
     async function initialize() {
       try {
         db = await openDatabase();
-        db.onversionchange = () => { db.close(); db = null; warnStorage('Хранилище закрыто. Перезагрузи страницу.'); };
+        db.onversionchange = () => { db.close(); db = null; warnStorage('storageClosed'); };
         normalizeSaved(await readDatabase());
       } catch {
-        warnStorage('Не удалось загрузить локальные настройки. Проверь доступ к хранилищу браузера.');
+        warnStorage('storageLoadError');
       }
       intervalInput.value = String(interval);
       ready = true;
       renderBoard();
     }
 
+    applyLanguage();
     initialize();
   </script>
 </body>
