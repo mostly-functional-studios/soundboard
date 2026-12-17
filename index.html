@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#13111c">
-  <title>Шесть звуков — Колесо фортуны</title>
+  <title>Звуки — Колесо фортуны</title>
   <style>
     :root {
       color-scheme: dark;
@@ -37,14 +37,14 @@
     .header-note { color: var(--muted); font-size: 15px; max-width: 180px; line-height: 1.5; text-align: right; }
     .layout { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: 18px; }
     .panel { background: linear-gradient(140deg, #242131, #1a1825); border: 1px solid #ffffff12; border-radius: 30px; padding: clamp(20px, 3.8vw, 35px); box-shadow: 0 24px 60px #08070d50; }
-    .sounds { display: flex; flex-direction: column; justify-content: center; }
+    .sounds { display: flex; flex-direction: column; justify-content: flex-start; }
     h2 { font-size: 18px; letter-spacing: -.025em; font-weight: 650; color: #e5e1f1; margin: 0 0 20px; }
     .sound-list { display: grid; gap: 13px; }
     .sound {
       --accent: var(--purple);
       width: 100%;
       background: var(--accent);
-      color: #20192d;
+      color: var(--ink, #20192d);
       border: 0;
       border-radius: 19px;
       min-height: 74px;
@@ -60,16 +60,16 @@
     .sound:active:not(:disabled), .sound.playing { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent), #18121f 35%); }
     .sound:disabled { opacity: .60; }
     .sound.playing { filter: brightness(1.14); }
-    .sound-name { font-size: clamp(26px, 3.8vw, 34px); letter-spacing: -.075em; font-weight: 800; flex: 1; }
+    .sound-name { font-size: clamp(26px, 3.8vw, 34px); letter-spacing: -.075em; font-weight: 800; flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .play-icon { display: grid; width: 47px; height: 47px; flex: 0 0 47px; place-items: center; background: #211a2d18; border-radius: 50%; }
-    .play-icon::before { content: ""; display: block; width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-left: 14px solid #262031; margin-left: 3px; }
-    .sound.playing .play-icon::before { width: 13px; height: 17px; margin: 0; border: 0; border-left: 5px solid #20192d; border-right: 5px solid #20192d; animation: pulse .6s infinite alternate; }
+    .play-icon::before { content: ""; display: block; width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-left: 14px solid currentColor; margin-left: 3px; }
+    .sound.playing .play-icon::before { width: 13px; height: 17px; margin: 0; border: 0; border-left: 5px solid currentColor; border-right: 5px solid currentColor; animation: pulse .6s infinite alternate; }
     .wheel-panel { display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; }
     .wheel-panel h2 { align-self: flex-start; }
     .wheel-stage { width: min(100%, 354px); position: relative; margin: 16px auto 23px; padding: 10px; }
     .ring { aspect-ratio: 1; border-radius: 50%; background: #39344a; padding: 9px; box-shadow: 0 0 0 1px #ffffff18, 0 14px 32px #0005, inset 0 0 0 2px #ffffff08; position: relative; }
-    .wheel { width: 100%; aspect-ratio: 1; position: relative; overflow: hidden; border-radius: 50%; background: #39344a; transform: rotate(0deg); }
-    .wheel-label { position: absolute; transform: translate(-50%, -50%); display: block; font-size: clamp(16px, 3vw, 23px); letter-spacing: -.05em; font-weight: 850; color: #241e2e; white-space: nowrap; text-shadow: 0 1px #ffffff30; }
+    .wheel { width: 100%; aspect-ratio: 1; position: relative; overflow: hidden; border-radius: 50%; background: #39344a; container-type: inline-size; transform: rotate(0deg); }
+    .wheel-label { position: absolute; transform: translate(-50%, -50%); display: block; font-size: clamp(8px, var(--label-size, 6cqw), 23px); letter-spacing: -.05em; font-weight: 850; color: #241e2e; white-space: nowrap; max-width: 36%; overflow: hidden; text-overflow: ellipsis; }
     .hub { position: absolute; z-index: 1; width: 18%; aspect-ratio: 1; left: 41%; top: 41%; background: #241f33; border-radius: 50%; border: 5px solid #3a344a; display: grid; place-items: center; font-size: clamp(15px, 3vw, 26px); box-shadow: 0 0 0 2px #21202b33, 0 5px 14px #20182e50; color: #f9f2ff; }
     .pointer { position: absolute; z-index: 2; top: -4px; left: 50%; transform: translateX(-50%); width: 37px; height: 47px; background: #fffaf4; clip-path: polygon(0 0,100% 0,50% 100%); filter: drop-shadow(0 4px 8px #0004); }
     .spin { border: 0; width: min(100%, 354px); min-height: 57px; display: flex; align-items: center; justify-content: center; gap: 11px; font-size: 18px; font-weight: 800; color: #18131f; background: #fffaf5; border-radius: 15px; box-shadow: 0 4px 0 #b8acb7; transition: transform .16s, background .16s, box-shadow .16s; padding: 14px; }
@@ -95,218 +95,940 @@
       .wheel-stage { margin-top: 12px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .001ms !important; transition-duration: .001ms !important; } .wheel { transition: none !important; } }
+    [hidden] { display: none !important; }
+    header { align-items: center; }
+    .header-copy { min-width: 0; }
+    .header-note { text-align: left; max-width: none; margin-top: 12px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+    .panel-title h2 { margin: 0; }
+    .chip { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); background: #ffffff0b; border: 1px solid #ffffff12; border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
+    .quiet, .outline, .primary, .danger, .preset, .record-button {
+      border: 1px solid #ffffff1d; background: #ffffff0a; color: var(--text);
+      border-radius: 13px; min-height: 43px; padding: 10px 15px; font-weight: 650;
+      transition: background .15s, border-color .15s; line-height: 1.15;
+    }
+    .quiet:hover:not(:disabled), .outline:hover:not(:disabled), .preset:hover:not(:disabled) { background: #ffffff15; border-color: #ffffff36; }
+    .primary { color: #20192d; background: var(--purple); border-color: transparent; font-weight: 800; }
+    .primary:hover:not(:disabled) { filter: brightness(1.09); }
+    .danger { color: #ffaaa1; background: #ff887c14; border-color: #ff887c38; }
+    .danger:hover:not(:disabled) { background: #ff887c26; }
+    button:disabled:not(.sound):not(.spin) { opacity: .48; }
+    #edit-toggle[aria-pressed="true"] { background: var(--purple); color: #20192d; border-color: transparent; }
+    .sound-row { display: flex; gap: 9px; align-items: stretch; min-width: 0; }
+    .sound-row .sound { min-width: 0; flex: 1; }
+    .edit-sound { width: 52px; flex: 0 0 52px; padding: 8px; font-size: 21px; }
+    .editor-actions { display: grid; gap: 10px; margin-top: 20px; }
+    .editor-actions .outline { border-style: dashed; min-height: 54px; }
+    .empty-state { color: var(--muted); margin: 12px 0 0; line-height: 1.55; }
+    .wheel-empty .pointer { opacity: .32; }
+    .wheel-panel { justify-content: flex-start; }
+    .wheel-panel .status { line-height: 1.4; min-height: 24px; }
+    .auto-panel { margin-top: 23px; padding-top: 24px; border-top: 1px solid #ffffff15; width: 100%; text-align: left; }
+    .auto-panel .panel-title { margin-bottom: 18px; }
+    .auto-badge.active { color: var(--lime); border-color: #d3ef8740; background: #d3ef8710; }
+    .presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0 12px; }
+    .preset { font-size: 14px; padding: 9px 4px; min-height: 40px; }
+    .preset[aria-pressed="true"] { background: var(--purple); color: #20192d; border-color: transparent; }
+    label { color: #e5e1f1; font-size: 14px; font-weight: 600; }
+    .interval-row { display: flex; align-items: center; gap: 9px; }
+    .field, input[type="number"], input[type="text"] {
+      background: #151320; border: 1px solid #ffffff20; border-radius: 12px;
+      color: var(--text); font: inherit; padding: 11px 13px; min-height: 44px; min-width: 0; width: 100%;
+    }
+    input:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+    .interval-row input { flex: 1; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .countdown { margin: 16px 0 12px; padding: 15px; border-radius: 15px; text-align: center; border: 1px solid #ffffff0e; background: #14121e80; }
+    .countdown-time { font-size: clamp(34px, 5vw, 43px); font-weight: 800; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; letter-spacing: -.06em; }
+    .countdown-time.active { color: var(--lime); }
+    .auto-toggle { width: 100%; min-height: 48px; }
+    .storage-warning { margin: 18px 0 0; background: #ff887c12; border: 1px solid #ff887c34; border-radius: 14px; padding: 13px 15px; color: #ffc0b8; font-size: 14px; line-height: 1.5; }
+    dialog {
+      border: 1px solid #ffffff24; border-radius: 25px; padding: 25px; color: var(--text);
+      background: linear-gradient(140deg, #292536, #1a1825); width: min(94vw, 490px); max-height: 90svh;
+      overflow: auto; box-shadow: 0 32px 90px #0009;
+    }
+    dialog::backdrop { background: #08060dbb; backdrop-filter: blur(5px); }
+    dialog h2 { font-size: 24px; margin: 0; color: var(--text); font-weight: 800; letter-spacing: -.04em; }
+    .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+    .close-button { border: 0; border-radius: 50%; background: #ffffff10; font-size: 23px; padding: 0; width: 39px; height: 39px; flex: 0 0 39px; line-height: 1; }
+    .field-block { display: grid; gap: 8px; margin-bottom: 20px; }
+    .name-color { display: grid; grid-template-columns: minmax(0, 1fr) 68px; gap: 10px; align-items: end; }
+    .color-field { display: grid; gap: 8px; }
+    input[type="color"] { width: 100%; height: 46px; border: 1px solid #ffffff20; border-radius: 12px; background: #151320; padding: 5px; cursor: pointer; }
+    .audio-box { border: 1px solid #ffffff14; padding: 15px; border-radius: 17px; background: #14121d80; display: grid; gap: 12px; }
+    .audio-heading { display: flex; align-items: center; gap: 9px; justify-content: space-between; }
+    .audio-heading span { min-width: 0; overflow-wrap: anywhere; }
+    .audio-heading button { flex-shrink: 0; }
+    .audio-buttons { display: grid; gap: 8px; }
+    .record-button { background: #ff887c12; border-color: #ff887c40; color: #ffb6ae; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .record-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff887c; }
+    .record-button.recording .record-dot { animation: pulse .7s infinite alternate; }
+    .record-button.recording { color: #251724; background: var(--coral); }
+    .record-button.recording .record-dot { background: #6d2726; border-radius: 2px; }
+    .file-input { display: none; }
+    .editor-message { min-height: 18px; margin: 0; overflow-wrap: anywhere; }
+    .dialog-footer { display: flex; gap: 9px; margin-top: 24px; align-items: center; }
+    .dialog-footer-spacer { flex: 1; }
+    .dialog-footer .primary { min-width: 112px; }
+    @media (max-width: 720px) {
+      header { align-items: center; }
+      .header-note { max-width: none; font-size: 13px; margin-top: 8px; }
+      .header-actions { max-width: 132px; }
+      .header-actions button { padding: 9px 10px; font-size: 13px; }
+      .auto-panel { margin-top: 18px; }
+      .dialog-footer { flex-wrap: wrap; }
+      dialog { padding: 20px; }
+    }
+    @media (max-width: 370px) {
+      .preset { font-size: 12px; }
+      .sound-name { font-size: 25px; }
+      .dialog-footer-spacer { display: none; }
+      .dialog-footer .primary { margin-left: auto; }
+    }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <h1>Шесть звуков<span style="color: var(--purple)">.</span></h1>
-      <div class="header-note">Выбирай звук или доверься удаче.</div>
+      <div class="header-copy">
+        <h1>Звуки<span style="color: var(--purple)">.</span></h1>
+        <div class="header-note">Выбирай звук или доверься удаче.</div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="quiet" id="edit-toggle" aria-pressed="false" disabled>✎ Редактор</button>
+      </div>
     </header>
     <div class="layout">
       <section class="panel sounds" aria-label="Звуки">
-        <h2>Звуки</h2>
-        <div class="sound-list"></div>
+        <div class="panel-title">
+          <h2>Звуки</h2>
+          <span class="chip" id="sound-count">0</span>
+        </div>
+        <div class="sound-list" id="sound-list"></div>
+        <p class="empty-state" id="empty-state">Загрузка…</p>
+        <div class="editor-actions" id="editor-actions" hidden>
+          <button type="button" class="outline" id="add-sound">＋ Добавить звук</button>
+          <button type="button" class="danger" id="reset-all">Вернуть исходный набор</button>
+        </div>
       </section>
       <section class="panel wheel-panel" aria-label="Колесо фортуны">
         <h2>Колесо фортуны</h2>
-        <div class="wheel-stage" aria-hidden="true">
+        <div class="wheel-stage" id="wheel-stage" aria-hidden="true">
           <div class="ring">
             <div class="wheel" id="wheel"></div>
             <div class="hub">✦</div>
           </div>
           <div class="pointer"></div>
         </div>
-        <button type="button" class="spin" id="spin"><span class="spin-symbol" aria-hidden="true">⟳</span><span id="spin-label">Крутить колесо</span></button>
+        <button type="button" class="spin" id="spin" disabled><span class="spin-symbol" aria-hidden="true">⟳</span><span id="spin-label">Крутить колесо</span></button>
         <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <section class="auto-panel" aria-labelledby="auto-title">
+          <div class="panel-title">
+            <h2 id="auto-title">Автоматический режим</h2>
+            <span class="chip auto-badge" id="auto-badge">Выключен</span>
+          </div>
+          <label for="interval">Интервал между вращениями</label>
+          <div class="presets" role="group" aria-label="Быстрый выбор интервала">
+            <button type="button" class="preset" data-seconds="30" aria-pressed="false">30 сек</button>
+            <button type="button" class="preset" data-seconds="60" aria-pressed="true">1 мин</button>
+            <button type="button" class="preset" data-seconds="120" aria-pressed="false">2 мин</button>
+            <button type="button" class="preset" data-seconds="300" aria-pressed="false">5 мин</button>
+          </div>
+          <div class="interval-row">
+            <input id="interval" type="number" min="1" max="86400" step="1" value="60" inputmode="numeric" aria-label="Интервал в секундах" disabled>
+            <span class="muted">сек.</span>
+          </div>
+          <div class="countdown">
+            <div class="muted" id="auto-phase">До следующего вращения</div>
+            <div class="countdown-time" id="countdown">01:00</div>
+          </div>
+          <button type="button" class="primary auto-toggle" id="auto-toggle" aria-pressed="false" disabled>Запустить</button>
+        </section>
       </section>
     </div>
+    <p class="storage-warning" id="storage-warning" role="alert" hidden></p>
   </main>
+
+  <dialog id="sound-editor" aria-labelledby="editor-title">
+    <form id="sound-form">
+      <div class="dialog-heading">
+        <h2 id="editor-title">Изменить звук</h2>
+        <button type="button" id="close-editor" class="close-button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="field-block name-color">
+        <div class="field-block" style="margin:0">
+          <label for="sound-name">Название</label>
+          <input type="text" id="sound-name" maxlength="40" placeholder="Например, Саша" required autocomplete="off">
+        </div>
+        <div class="color-field">
+          <label for="sound-color">Цвет</label>
+          <input type="color" id="sound-color" value="#b7a0ff">
+        </div>
+      </div>
+      <div class="audio-box">
+        <div class="audio-heading">
+          <span class="muted" id="audio-description">Нет звука</span>
+          <button type="button" class="quiet" id="preview-sound">▶ Слушать</button>
+        </div>
+        <div class="audio-buttons">
+          <button type="button" class="record-button" id="record-sound"><span class="record-dot" aria-hidden="true"></span><span id="record-label">Записать с микрофона</span></button>
+          <button type="button" class="outline" id="upload-sound">Загрузить аудиофайл</button>
+          <input type="file" class="file-input" id="audio-file" accept="audio/*,.mp3,.wav,.ogg,.opus,.m4a,.webm,.aac,.flac,.mp4" tabindex="-1">
+          <button type="button" class="outline" id="revert-sound">↶ Вернуть исходный звук</button>
+        </div>
+        <p class="muted editor-message" id="editor-message" role="status" aria-live="polite"></p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="danger" id="delete-sound">Удалить</button>
+        <span class="dialog-footer-spacer"></span>
+        <button type="button" class="quiet" id="cancel-editor">Отмена</button>
+        <button type="submit" class="primary" id="save-sound">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
   <script>
-    // Audio files live next to this page in the assets folder.
-    const sounds = [
-      { name: 'валера', color: '#b7a0ff', file: 'valera.mp3' },
-      { name: 'толик', color: '#ff887c', file: 'tolik.mp3' },
-      { name: 'паша', color: '#d3ef87', file: 'pasha.mp3' },
-      { name: 'дима', color: '#83d9ff', file: 'dima.mp3' },
-      { name: 'ваня', color: '#ffce80', file: 'ivan.mp3' },
-      { name: 'Хитч', color: '#f5a1d1', file: 'hitch.mp3' },
+    'use strict';
+
+    // Original sounds are always relative URLs. Local audio never gets embedded into this file.
+    const DEFAULTS = [
+      { id: 'valera', name: 'валера', color: '#b7a0ff', file: 'valera.mp3' },
+      { id: 'tolik', name: 'толик', color: '#ff887c', file: 'tolik.mp3' },
+      { id: 'pasha', name: 'паша', color: '#d3ef87', file: 'pasha.mp3' },
+      { id: 'dima', name: 'дима', color: '#83d9ff', file: 'dima.mp3' },
+      { id: 'ivan', name: 'ваня', color: '#ffce80', file: 'ivan.mp3' },
+      { id: 'hitch', name: 'Хитч', color: '#f5a1d1', file: 'hitch.mp3' },
     ];
-    const segment = 360 / sounds.length;
-    const assetPath = sound => 'assets/' + sound.file;
-    const soundList = document.querySelector('.sound-list');
-    const wheel = document.querySelector('#wheel');
-    const spinButton = document.querySelector('#spin');
-    const spinLabel = document.querySelector('#spin-label');
-    const status = document.querySelector('#status');
+    const palette = DEFAULTS.map(entry => entry.color).concat(['#80e3be', '#e4a4ff', '#ffd97c', '#9eb6ff']);
+    const defaultSounds = () => DEFAULTS.map(entry => ({ ...entry, original: null, replacement: null }));
+    const $ = id => document.getElementById(id);
+    const soundList = $('sound-list'), wheel = $('wheel'), spinButton = $('spin');
+    const status = $('status'), editToggle = $('edit-toggle'), autoToggle = $('auto-toggle');
+    const intervalInput = $('interval'), presets = [...document.querySelectorAll('.preset')];
+    const dialog = $('sound-editor'), form = $('sound-form');
+    const timing = { defaultInterval: 60, maxInterval: 86400, loadTimeout: 15000 };
+    let sounds = defaultSounds(), interval = timing.defaultInterval;
+    let db = null, ready = false, editing = false, spinning = false, rotation = 0, spinTimer = null;
+    let autoActive = false, autoTimer = null, countdownTicker = null, deadline = null;
+    let audioContext = null, activePlayback = null;
+    let draft = null, draftIsNew = false, saving = false, recordingSession = null, recordingTicker = null;
+    const buttons = new Map(), decoded = new Map();
+    const databaseName = 'local-sound-wheel-v1:' + new URL('.', location.href).pathname;
 
-    const buttons = sounds.map((sound, index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'sound';
-      button.dataset.index = index;
-      button.style.setProperty('--accent', sound.color);
-      const name = document.createElement('span');
-      name.className = 'sound-name';
-      name.textContent = sound.name;
-      const icon = document.createElement('span');
-      icon.className = 'play-icon';
-      icon.setAttribute('aria-hidden', 'true');
-      button.append(name, icon);
-      soundList.append(button);
-
-      const angle = (index + .5) * segment;
-      const radians = angle * Math.PI / 180;
-      const label = document.createElement('span');
-      label.className = 'wheel-label';
-      label.textContent = sound.name;
-      label.style.left = (50 + 31 * Math.sin(radians)) + '%';
-      label.style.top = (50 - 31 * Math.cos(radians)) + '%';
-      let labelRotation = angle - 90;
-      if (labelRotation > 90) labelRotation -= 180;
-      label.style.transform = 'translate(-50%, -50%) rotate(' + labelRotation + 'deg)';
-      wheel.append(label);
-      return button;
-    });
-    wheel.style.background = 'conic-gradient(from 0deg, ' + sounds.map((sound, index) => {
-      const start = index * segment;
-      const end = start + segment;
-      return sound.color + ' ' + start + 'deg ' + (end - 1) + 'deg, #241d30 ' + (end - 1) + 'deg ' + end + 'deg';
-    }).join(', ') + ')';
-
-    const audioElements = sounds.map(sound => {
-      const audio = new Audio(assetPath(sound));
-      audio.preload = 'auto';
-      return audio;
-    });
-    let context, source, playingElement, soundTicket = 0, spinning = false, rotation = 0;
-    const decoded = new Map();
-
-    // Unlock Web Audio during the spin gesture so the winner can play after the animation.
-    function prepareSound(index) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return null;
-      try {
-        context ??= new AudioContext();
-        context.resume().catch(() => {});
-        if (!decoded.has(index)) {
-          decoded.set(index, fetch(assetPath(sounds[index]))
-            .then(response => {
-              if (!response.ok) throw new Error('Audio unavailable');
-              return response.arrayBuffer();
-            })
-            .then(bytes => context.decodeAudioData(bytes))
-            .catch(() => {
-              decoded.delete(index);
-              return null;
-            }));
-        }
-        return decoded.get(index);
-      } catch {
-        return null;
-      }
+    function warnStorage(message) {
+      $('storage-warning').textContent = message;
+      $('storage-warning').hidden = !message;
     }
 
-    function stopAudio() {
-      if (source) {
-        source.onended = null;
-        try { source.stop(); } catch {}
-        source.disconnect();
-        source = null;
-      }
-      if (playingElement) {
-        playingElement.onended = null;
-        playingElement.pause();
-        try { playingElement.currentTime = 0; } catch {}
-        playingElement = null;
-      }
-      buttons.forEach(button => button.classList.remove('playing'));
-    }
-
-    async function playSound(index, prepared = null) {
-      const ticket = ++soundTicket;
-      stopAudio();
-      buttons[index].classList.add('playing');
-      const finish = () => {
-        if (ticket !== soundTicket) return;
-        buttons[index].classList.remove('playing');
-        if (status.textContent === 'Играет: ' + sounds[index].name) status.textContent = '';
-        if (source) {
-          source.disconnect();
-          source = null;
-        }
-        playingElement = null;
-      };
-      try {
-        const buffer = prepared ? await prepared : null;
-        if (ticket !== soundTicket) return;
-        if (context?.state === 'running' && buffer) {
-          source = context.createBufferSource();
-          source.buffer = buffer;
-          source.connect(context.destination);
-          source.onended = finish;
-          source.start();
-        } else {
-          playingElement = audioElements[index];
-          playingElement.currentTime = 0;
-          playingElement.onended = finish;
-          await playingElement.play();
-        }
-      } catch {
-        if (ticket === soundTicket) {
-          stopAudio();
-          finish();
-          status.textContent = 'Не удалось воспроизвести звук. Нажми ещё раз.';
-          status.classList.remove('winner');
-        }
-      }
-    }
-
-    buttons.forEach((button, index) => {
-      button.addEventListener('click', () => {
-        if (spinning) return;
-        status.classList.remove('winner');
-        status.textContent = 'Играет: ' + sounds[index].name;
-        playSound(index);
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+        const request = indexedDB.open(databaseName, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('settings');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error('Database blocked'));
       });
-    });
+    }
+
+    function readDatabase() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('settings', 'readonly');
+        const request = tx.objectStore('settings').get('board');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    }
+
+    function persist() {
+      if (!db) {
+        warnStorage('Локальное хранилище недоступно. Изменения действуют только до закрытия страницы.');
+        return Promise.resolve(false);
+      }
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction('settings', 'readwrite');
+          tx.objectStore('settings').put({ version: 1, sounds, interval }, 'board');
+          tx.oncomplete = () => { warnStorage(''); resolve(true); };
+          tx.onerror = tx.onabort = () => {
+            warnStorage('Не удалось сохранить изменения. Проверь свободное место и разрешения браузера.');
+            resolve(false);
+          };
+        } catch {
+          warnStorage('Не удалось сохранить изменения в браузере.');
+          resolve(false);
+        }
+      });
+    }
+
+    function validInterval(value) {
+      const n = Number(value);
+      return Number.isInteger(n) && n >= 1 && n <= timing.maxInterval;
+    }
+
+    function normalizeSaved(saved) {
+      if (!saved) return;
+      if (!Array.isArray(saved.sounds)) throw new Error('Invalid saved board');
+      const ids = new Set();
+      sounds = saved.sounds.map(entry => {
+        if (!entry || typeof entry.id !== 'string' || ids.has(entry.id)) throw new Error('Invalid sound ID');
+        ids.add(entry.id);
+        const initial = DEFAULTS.find(item => item.id === entry.id);
+        const original = entry.original instanceof Blob && entry.original.size ? entry.original : null;
+        const replacement = entry.replacement instanceof Blob && entry.replacement.size ? entry.replacement : null;
+        const file = initial?.file || null;
+        if (!file && !original) throw new Error('Missing original sound');
+        return {
+          id: entry.id,
+          name: typeof entry.name === 'string' && entry.name.trim() ? entry.name.trim().slice(0, 40) : (initial?.name || 'Звук'),
+          color: /^#[0-9a-f]{6}$/i.test(entry.color) ? entry.color : (initial?.color || palette[0]),
+          file, original, replacement,
+          originalName: typeof entry.originalName === 'string' ? entry.originalName : '',
+          replacementName: typeof entry.replacementName === 'string' ? entry.replacementName : '',
+        };
+      });
+      if (validInterval(saved.interval)) interval = Number(saved.interval);
+    }
+
+    function inkFor(hex) {
+      const linear = index => {
+        const value = parseInt(hex.slice(index, index + 2), 16) / 255;
+        return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+      };
+      return .2126 * linear(1) + .7152 * linear(3) + .0722 * linear(5) > .27 ? '#20192d' : '#fffafc';
+    }
+
+    function renderWheel() {
+      wheel.replaceChildren();
+      wheel.style.transition = 'none';
+      rotation = 0;
+      wheel.style.transform = 'rotate(0deg)';
+      $('wheel-stage').classList.toggle('wheel-empty', sounds.length === 0);
+      if (!sounds.length) { wheel.style.background = '#39344a'; return; }
+      const segment = 360 / sounds.length;
+      const seam = Math.min(1, segment * .06);
+      wheel.style.background = sounds.length === 1 ? sounds[0].color : 'conic-gradient(from 0deg, ' +
+        sounds.map((entry, index) => {
+          const start = index * segment, end = start + segment;
+          return entry.color + ' ' + start + 'deg ' + (end - seam) + 'deg, #241d30 ' + (end - seam) + 'deg ' + end + 'deg';
+        }).join(', ') + ')';
+      wheel.style.setProperty('--label-size', Math.max(2.5, Math.min(6.6, 39 / sounds.length)) + 'cqw');
+      sounds.forEach((entry, index) => {
+        const angle = (index + .5) * segment;
+        const radians = angle * Math.PI / 180;
+        const label = document.createElement('span');
+        label.className = 'wheel-label';
+        label.textContent = entry.name;
+        label.title = entry.name;
+        label.style.color = inkFor(entry.color);
+        label.style.left = (50 + 31 * Math.sin(radians)) + '%';
+        label.style.top = (50 - 31 * Math.cos(radians)) + '%';
+        let labelRotation = angle - 90;
+        if (labelRotation > 90) labelRotation -= 180;
+        label.style.transform = 'translate(-50%, -50%) rotate(' + labelRotation + 'deg)';
+        wheel.append(label);
+      });
+      // Commit the reset so a subsequent spin animates even after a board edit.
+      void wheel.offsetWidth;
+    }
+
+    function renderBoard() {
+      buttons.clear();
+      soundList.replaceChildren();
+      sounds.forEach((entry, index) => {
+        const row = document.createElement('div');
+        row.className = 'sound-row';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'sound';
+        button.dataset.id = entry.id;
+        button.dataset.index = index;
+        button.style.setProperty('--accent', entry.color);
+        button.style.setProperty('--ink', inkFor(entry.color));
+        const name = document.createElement('span');
+        name.className = 'sound-name';
+        name.textContent = entry.name;
+        const icon = document.createElement('span');
+        icon.className = 'play-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        button.append(name, icon);
+        button.addEventListener('click', () => {
+          if (!ready || spinning) return;
+          playBoard(entry);
+        });
+        row.append(button);
+        if (editing) {
+          const edit = document.createElement('button');
+          edit.type = 'button';
+          edit.className = 'quiet edit-sound';
+          edit.textContent = '✎';
+          edit.title = 'Изменить: ' + entry.name;
+          edit.setAttribute('aria-label', edit.title);
+          edit.addEventListener('click', () => openEditor(entry));
+          row.append(edit);
+        }
+        soundList.append(row);
+        buttons.set(entry.id, button);
+      });
+      $('sound-count').textContent = String(sounds.length);
+      $('empty-state').hidden = sounds.length > 0;
+      $('empty-state').textContent = editing ? 'Добавь первый звук.' : 'Нет звуков. Добавь их в редакторе.';
+      $('editor-actions').hidden = !editing;
+      editToggle.setAttribute('aria-pressed', String(editing));
+      editToggle.textContent = editing ? '✓ Готово' : '✎ Редактор';
+      renderWheel();
+      updateControls();
+      updateAutoUI();
+    }
+
+    function updateControls() {
+      buttons.forEach(button => button.disabled = !ready || spinning);
+      spinButton.disabled = !ready || editing || spinning || !sounds.length;
+      spinButton.classList.toggle('spinning', spinning);
+      $('spin-label').textContent = spinning ? 'Крутится…' : 'Крутить колесо';
+      editToggle.disabled = !ready;
+      intervalInput.disabled = !ready || editing;
+      presets.forEach(button => button.disabled = !ready || editing);
+      autoToggle.disabled = !ready || editing || !sounds.length;
+    }
+
+    function setStatus(message, winner = null) {
+      status.textContent = message;
+      status.classList.toggle('winner', Boolean(winner));
+      if (winner) status.style.setProperty('--winner', inkFor(winner.color) === '#fffafc' ? 'color-mix(in srgb, ' + winner.color + ', white 72%)' : winner.color);
+    }
+
+    function clipFor(entry) {
+      if (!entry) return null;
+      const blob = entry.replacement || entry.original;
+      return blob ? { blob, url: null } : entry.file ? { blob: null, url: 'assets/' + entry.file } : null;
+    }
+
+    // User gestures unlock Web Audio for playback after wheel animations and timers.
+    function unlockAudio() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      try {
+        audioContext ??= new AudioContext();
+        if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
+      } catch {}
+    }
+
+    function prepareClip(clip) {
+      if (!clip || !audioContext) return null;
+      const key = clip.blob || clip.url;
+      if (decoded.has(key)) return decoded.get(key);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timing.loadTimeout - 1000);
+      const bytes = clip.blob ? clip.blob.arrayBuffer() : fetch(clip.url, { signal: controller.signal }).then(response => {
+        if (!response.ok) throw new Error('Audio unavailable');
+        return response.arrayBuffer();
+      });
+      const promise = bytes.then(data => audioContext.decodeAudioData(data))
+        .catch(() => { decoded.delete(key); return null; })
+        .finally(() => clearTimeout(timeout));
+      decoded.set(key, promise);
+      return promise;
+    }
+
+    function cleanupPlayback(playback) {
+      clearTimeout(playback.loadTimer);
+      if (playback.source) {
+        playback.source.onended = null;
+        try { playback.source.stop(); } catch {}
+        try { playback.source.disconnect(); } catch {}
+      }
+      if (playback.audio) {
+        playback.audio.onended = playback.audio.onerror = null;
+        playback.audio.pause();
+        playback.audio.removeAttribute('src');
+      }
+      if (playback.objectURL) URL.revokeObjectURL(playback.objectURL);
+    }
+
+    function playbackVisuals() {
+      buttons.forEach((button, id) => button.classList.toggle('playing', activePlayback?.soundId === id));
+      $('preview-sound').textContent = activePlayback?.preview ? '■ Стоп' : '▶ Слушать';
+    }
+
+    function stopPlayback() {
+      const previous = activePlayback;
+      activePlayback = null;
+      if (previous) cleanupPlayback(previous);
+      playbackVisuals();
+    }
+
+    async function playClip(clip, { soundId = null, preview = false, prepared = null, onFinish = () => {} } = {}) {
+      stopPlayback();
+      const playback = { soundId, preview, source: null, audio: null, objectURL: null, loadTimer: null };
+      activePlayback = playback;
+      playbackVisuals();
+      updateAutoUI();
+      const finish = error => {
+        if (activePlayback !== playback) return;
+        stopPlayback();
+        onFinish(error);
+      };
+      playback.loadTimer = setTimeout(() => finish(new Error('Audio load timeout')), timing.loadTimeout);
+      try {
+        if (!clip) throw new Error('No audio');
+        const buffer = prepared ? await prepared : null;
+        if (activePlayback !== playback) return;
+        if (buffer && audioContext?.state === 'running') {
+          const source = audioContext.createBufferSource();
+          playback.source = source;
+          source.buffer = buffer;
+          source.connect(audioContext.destination);
+          source.onended = () => finish(null);
+          source.start();
+          clearTimeout(playback.loadTimer);
+        } else {
+          if (clip.blob) playback.objectURL = URL.createObjectURL(clip.blob);
+          const audio = new Audio(playback.objectURL || clip.url);
+          playback.audio = audio;
+          audio.onended = () => finish(null);
+          audio.onerror = () => finish(new Error('Audio unavailable'));
+          await audio.play(); // Synchronous invocation for direct, gesture-driven playback.
+          clearTimeout(playback.loadTimer);
+        }
+      } catch (error) { finish(error); }
+    }
+
+    function playBoard(entry, winner = false, prepared = null) {
+      clearCountdown();
+      setStatus(winner ? 'Выпало: ' + entry.name + '!' : 'Играет: ' + entry.name, winner ? entry : null);
+      playClip(clipFor(entry), {
+        soundId: entry.id,
+        prepared,
+        onFinish: error => {
+          if (error) {
+            if (error.name === 'NotAllowedError') {
+              stopAuto();
+              setStatus('Браузер заблокировал звук. Нажми кнопку ещё раз.');
+            } else setStatus('Не удалось воспроизвести: ' + entry.name + '.');
+          } else if (!winner) setStatus('');
+          scheduleNext();
+        },
+      });
+    }
+
+    function cancelSpin() {
+      clearTimeout(spinTimer);
+      spinTimer = null;
+      spinning = false;
+      updateControls();
+    }
 
     function spin() {
-      if (spinning) return;
-      ++soundTicket;
-      stopAudio();
+      if (!ready || editing || spinning || !sounds.length) return;
+      clearCountdown();
+      stopPlayback();
       spinning = true;
-      spinButton.disabled = true;
-      spinButton.classList.add('spinning');
-      buttons.forEach(button => button.disabled = true);
-      spinLabel.textContent = 'Крутится…';
-      status.classList.remove('winner');
-      status.textContent = 'Кто же выпадет?';
-      const winner = Math.floor(Math.random() * sounds.length);
-      const prepared = prepareSound(winner);
-      // The pointer is at 0°. Stop safely inside the selected segment.
+      updateControls();
+      updateAutoUI();
+      setStatus('Кто же выпадет?');
+      const index = Math.floor(Math.random() * sounds.length), entry = sounds[index];
+      const segment = 360 / sounds.length;
+      const prepared = prepareClip(clipFor(entry));
       const offset = (Math.random() - .5) * segment * .6;
-      const goal = (360 - (winner * segment + segment / 2 + offset) + 360) % 360;
+      const target = (360 - (index * segment + segment / 2 + offset) + 360) % 360;
       const current = ((rotation % 360) + 360) % 360;
-      const delta = (goal - current + 360) % 360;
-      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const duration = reduceMotion ? 0 : 4200;
+      const delta = (target - current + 360) % 360;
+      const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 4200;
       rotation += 360 * 5 + delta;
       wheel.style.transition = 'transform ' + duration + 'ms cubic-bezier(.10,.77,.13,1)';
       wheel.style.transform = 'rotate(' + rotation + 'deg)';
-      setTimeout(() => {
+      spinTimer = setTimeout(() => {
+        spinTimer = null;
         spinning = false;
-        spinButton.disabled = false;
-        spinButton.classList.remove('spinning');
-        buttons.forEach(button => button.disabled = false);
-        spinLabel.textContent = 'Крутить колесо';
-        status.style.setProperty('--winner', sounds[winner].color);
-        status.classList.add('winner');
-        status.textContent = 'Выпало: ' + sounds[winner].name + '!';
-        playSound(winner, prepared);
+        updateControls();
+        playBoard(entry, true, prepared);
       }, duration + 40);
     }
-    spinButton.addEventListener('click', spin);
+
+    function formatTime(seconds) {
+      seconds = Math.max(0, Math.ceil(seconds));
+      const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return (h ? pad(h) + ':' : '') + pad(m) + ':' + pad(s);
+    }
+
+    function clearCountdown() {
+      clearTimeout(autoTimer);
+      clearInterval(countdownTicker);
+      autoTimer = countdownTicker = deadline = null;
+    }
+
+    function updateAutoUI() {
+      $('auto-badge').textContent = autoActive ? 'Включён' : 'Выключен';
+      $('auto-badge').classList.toggle('active', autoActive);
+      autoToggle.textContent = autoActive ? 'Остановить' : 'Запустить';
+      autoToggle.setAttribute('aria-pressed', String(autoActive));
+      autoToggle.classList.toggle('danger', autoActive);
+      autoToggle.classList.toggle('primary', !autoActive);
+      $('countdown').classList.toggle('active', autoActive);
+      if (autoActive && spinning) {
+        $('auto-phase').textContent = 'Колесо вращается';
+        $('countdown').textContent = '···';
+      } else if (autoActive && activePlayback) {
+        $('auto-phase').textContent = 'Воспроизводится звук';
+        $('countdown').textContent = '♪';
+      } else {
+        $('auto-phase').textContent = 'До следующего вращения';
+        $('countdown').textContent = formatTime(deadline ? (deadline - Date.now()) / 1000 : interval);
+      }
+      presets.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.seconds) === interval)));
+    }
+
+    function scheduleNext() {
+      clearCountdown();
+      if (autoActive && !editing && !spinning && !activePlayback && sounds.length) {
+        deadline = Date.now() + interval * 1000;
+        autoTimer = setTimeout(() => {
+          clearCountdown();
+          if (autoActive && !editing) spin();
+        }, interval * 1000);
+        countdownTicker = setInterval(updateAutoUI, 150);
+      }
+      updateAutoUI();
+    }
+
+    function stopAuto() {
+      autoActive = false;
+      clearCountdown();
+      updateAutoUI();
+    }
+
+    function setIntervalSeconds(value) {
+      if (!validInterval(value)) {
+        intervalInput.value = String(interval);
+        return;
+      }
+      const next = Number(value);
+      intervalInput.value = String(next);
+      if (next === interval) return;
+      interval = next;
+      persist();
+      if (autoActive) scheduleNext();
+      else updateAutoUI();
+    }
+
+    function toggleAuto() {
+      if (!ready || editing || !sounds.length) return;
+      if (autoActive) { stopAuto(); return; }
+      setIntervalSeconds(intervalInput.value);
+      unlockAudio();
+      autoActive = true;
+      scheduleNext();
+    }
+
+    function toggleEditing() {
+      if (!ready) return;
+      stopAuto();
+      cancelSpin();
+      stopPlayback();
+      setStatus('');
+      editing = !editing;
+      renderBoard();
+    }
+
+    function newId() {
+      return 'custom-' + (crypto.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+    }
+
+    function editorMessage(message = '') { $('editor-message').textContent = message; }
+
+    function refreshEditor() {
+      if (!draft) return;
+      const recording = recordingSession?.state === 'recording';
+      const busy = Boolean(recordingSession) || saving;
+      const clip = clipFor(draft);
+      $('audio-description').textContent = draft.replacement
+        ? (draft.replacementName || 'Новый локальный звук')
+        : draft.original ? (draft.originalName || 'Исходный локальный звук')
+        : draft.file ? 'Исходный файл: ' + draft.file : 'Звук ещё не добавлен';
+      $('preview-sound').disabled = busy || !clip;
+      $('record-sound').disabled = saving || (busy && !recording);
+      $('record-sound').classList.toggle('recording', recording);
+      $('record-label').textContent = recording
+        ? 'Остановить запись · ' + formatTime((Date.now() - recordingSession.startedAt) / 1000)
+        : recordingSession?.state === 'requesting' ? 'Ожидание микрофона…'
+        : recordingSession?.state === 'stopping' ? 'Сохранение записи…' : 'Записать с микрофона';
+      $('upload-sound').disabled = busy;
+      $('audio-file').disabled = busy;
+      $('revert-sound').disabled = busy || !draft.replacement;
+      $('revert-sound').hidden = draftIsNew;
+      $('save-sound').disabled = busy || !clip;
+      $('delete-sound').hidden = draftIsNew;
+      $('delete-sound').disabled = busy;
+      $('close-editor').disabled = saving;
+      $('cancel-editor').disabled = saving;
+      playbackVisuals();
+    }
+
+    function releaseRecording(session) {
+      session.stream?.getTracks().forEach(track => track.stop());
+      clearInterval(recordingTicker);
+      recordingTicker = null;
+    }
+
+    function discardRecording() {
+      const session = recordingSession;
+      recordingSession = null;
+      if (!session) return;
+      clearInterval(recordingTicker);
+      recordingTicker = null;
+      if (session.recorder && session.recorder.state !== 'inactive') {
+        try { session.recorder.stop(); } catch {}
+      }
+      releaseRecording(session);
+    }
+
+    function createDraft(entry) {
+      if (entry) return { ...entry };
+      return { id: newId(), name: '', color: palette[sounds.length % palette.length],
+        file: null, original: null, replacement: null, originalName: '', replacementName: '' };
+    }
+
+    function openEditor(entry = null) {
+      if (!editing || dialog.open || saving) return;
+      stopPlayback();
+      setStatus('');
+      draft = createDraft(entry);
+      draftIsNew = !entry;
+      $('editor-title').textContent = draftIsNew ? 'Добавить звук' : 'Изменить звук';
+      $('sound-name').value = draft.name;
+      $('sound-name').setCustomValidity('');
+      $('sound-color').value = draft.color;
+      $('audio-file').value = '';
+      editorMessage('');
+      refreshEditor();
+      dialog.showModal();
+      $('sound-name').focus();
+    }
+
+    function closeEditor() {
+      if (saving) return;
+      discardRecording();
+      stopPlayback();
+      draft = null;
+      if (dialog.open) dialog.close();
+    }
+
+    function attachAudio(blob, label) {
+      if (!draft || !blob?.size) {
+        editorMessage('Аудиофайл пуст.');
+        return;
+      }
+      stopPlayback();
+      if (draftIsNew) {
+        // The first saved audio of a custom button is its permanent revert target.
+        draft.original = blob;
+        draft.originalName = label;
+        draft.replacement = null;
+        draft.replacementName = '';
+      } else {
+        draft.replacement = blob;
+        draft.replacementName = label;
+      }
+      editorMessage('Звук готов. Нажми «Сохранить».');
+      refreshEditor();
+    }
+
+    function previewDraft() {
+      if (!draft || recordingSession || saving) return;
+      if (activePlayback?.preview) { stopPlayback(); return; }
+      editorMessage('');
+      playClip(clipFor(draft), {
+        preview: true,
+        onFinish: error => {
+          if (error) editorMessage('Не удалось воспроизвести этот звук. Попробуй другой формат.');
+          refreshEditor();
+        },
+      });
+    }
+
+    function revertDraft() {
+      if (!draft || recordingSession || saving || !draft.replacement) return;
+      stopPlayback();
+      draft.replacement = null;
+      draft.replacementName = '';
+      editorMessage('Исходный звук восстановлен. Нажми «Сохранить».');
+      refreshEditor();
+    }
+
+    async function recordToggle() {
+      if (!draft || saving) return;
+      if (recordingSession) {
+        const session = recordingSession;
+        if (session.state !== 'recording') return;
+        session.state = 'stopping';
+        clearInterval(recordingTicker);
+        recordingTicker = null;
+        refreshEditor();
+        try { session.recorder.stop(); }
+        catch {
+          discardRecording();
+          editorMessage('Не удалось завершить запись.');
+          refreshEditor();
+        }
+        return;
+      }
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        editorMessage('Запись доступна через HTTPS или localhost в браузере с поддержкой микрофона.');
+        return;
+      }
+      stopPlayback();
+      const session = { state: 'requesting', stream: null, recorder: null, chunks: [], startedAt: 0 };
+      recordingSession = session;
+      editorMessage('Разреши доступ к микрофону.');
+      refreshEditor();
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (recordingSession !== session || !dialog.open || !draft) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+        session.stream = stream;
+        const preferred = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'];
+        const mimeType = preferred.find(type => MediaRecorder.isTypeSupported?.(type));
+        const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+        session.recorder = recorder;
+        recorder.ondataavailable = event => {
+          if (event.data.size && recordingSession === session) session.chunks.push(event.data);
+        };
+        recorder.onerror = () => {
+          if (recordingSession !== session) return;
+          discardRecording();
+          editorMessage('Ошибка записи. Попробуй ещё раз.');
+          refreshEditor();
+        };
+        recorder.onstop = () => {
+          // A closed editor or cancelled permission request must never mutate another draft.
+          if (recordingSession !== session) {
+            session.stream?.getTracks().forEach(track => track.stop());
+            return;
+          }
+          releaseRecording(session);
+          recordingSession = null;
+          if (!draft || !dialog.open) return;
+          const type = recorder.mimeType || session.chunks[0]?.type || '';
+          const blob = new Blob(session.chunks, { type });
+          if (blob.size) attachAudio(blob, 'Запись с микрофона');
+          else editorMessage('Запись пуста. Попробуй ещё раз.');
+          refreshEditor();
+        };
+        recorder.start();
+        session.startedAt = Date.now();
+        session.state = 'recording';
+        editorMessage('Запись идёт…');
+        refreshEditor();
+        recordingTicker = setInterval(refreshEditor, 250);
+      } catch (error) {
+        if (recordingSession !== session) return;
+        discardRecording();
+        editorMessage(error.name === 'NotAllowedError'
+          ? 'Доступ к микрофону запрещён. Проверь разрешения браузера.'
+          : 'Микрофон недоступен. Проверь подключение и разрешения.');
+        refreshEditor();
+      }
+    }
+
+    async function saveDraft(event) {
+      event.preventDefault();
+      if (!draft || !clipFor(draft) || recordingSession || saving) return;
+      const name = $('sound-name').value.trim();
+      if (!name) {
+        $('sound-name').setCustomValidity('Введите название звука.');
+        $('sound-name').reportValidity();
+        return;
+      }
+      draft.name = name;
+      draft.color = $('sound-color').value;
+      saving = true;
+      refreshEditor();
+      stopPlayback();
+      if (draftIsNew) sounds = [...sounds, { ...draft }];
+      else sounds = sounds.map(entry => entry.id === draft.id ? { ...draft } : entry);
+      decoded.clear();
+      await persist();
+      saving = false;
+      closeEditor();
+      renderBoard();
+    }
+
+    async function deleteDraft() {
+      if (!draft || draftIsNew || saving || recordingSession) return;
+      if (!confirm('Удалить звук «' + draft.name + '»?')) return;
+      saving = true;
+      refreshEditor();
+      stopPlayback();
+      sounds = sounds.filter(entry => entry.id !== draft.id);
+      decoded.clear();
+      await persist();
+      saving = false;
+      closeEditor();
+      renderBoard();
+    }
+
+    async function resetAll() {
+      if (!editing || saving || !confirm('Вернуть все исходные звуки и настройки? Локальные изменения будут удалены.')) return;
+      stopAuto();
+      cancelSpin();
+      stopPlayback();
+      sounds = defaultSounds();
+      interval = timing.defaultInterval;
+      intervalInput.value = String(interval);
+      decoded.clear();
+      setStatus('');
+      renderBoard();
+      await persist();
+    }
+
+    editToggle.addEventListener('click', toggleEditing);
+    spinButton.addEventListener('click', () => { unlockAudio(); spin(); });
+    autoToggle.addEventListener('click', toggleAuto);
+    presets.forEach(button => button.addEventListener('click', () => setIntervalSeconds(button.dataset.seconds)));
+    intervalInput.addEventListener('change', () => setIntervalSeconds(intervalInput.value));
+    intervalInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); setIntervalSeconds(intervalInput.value); }
+    });
+    $('add-sound').addEventListener('click', () => openEditor());
+    $('reset-all').addEventListener('click', resetAll);
+    $('close-editor').addEventListener('click', closeEditor);
+    $('cancel-editor').addEventListener('click', closeEditor);
+    dialog.addEventListener('cancel', event => { event.preventDefault(); closeEditor(); });
+    $('sound-name').addEventListener('input', () => $('sound-name').setCustomValidity(''));
+    $('preview-sound').addEventListener('click', previewDraft);
+    $('record-sound').addEventListener('click', recordToggle);
+    $('upload-sound').addEventListener('click', () => $('audio-file').click());
+    $('audio-file').addEventListener('change', event => {
+      if (recordingSession || saving) return;
+      const file = event.target.files?.[0];
+      if (file) attachAudio(file, file.name);
+      event.target.value = '';
+    });
+    $('revert-sound').addEventListener('click', revertDraft);
+    $('delete-sound').addEventListener('click', deleteDraft);
+    form.addEventListener('submit', saveDraft);
+
+    async function initialize() {
+      try {
+        db = await openDatabase();
+        db.onversionchange = () => { db.close(); db = null; warnStorage('Хранилище закрыто. Перезагрузи страницу.'); };
+        normalizeSaved(await readDatabase());
+      } catch {
+        warnStorage('Не удалось загрузить локальные настройки. Проверь доступ к хранилищу браузера.');
+      }
+      intervalInput.value = String(interval);
+      ready = true;
+      renderBoard();
+    }
+
+    initialize();
   </script>
 </body>
 </html>
